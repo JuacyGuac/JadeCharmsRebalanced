@@ -1,0 +1,106 @@
+﻿<!-- Credit to SFGrenade https://github.com/SFGrenade -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Optional per-machine overrides (gitignored). If your game is not in the default Steam
+       location, copy LocalBuildProperties_example.props to LocalBuildProperties.props and edit it.
+       Setting HollowKnightFolder / ModsFolder as environment variables works too (useful for CI). -->
+  <Import Project="LocalBuildProperties.props" Condition="Exists('LocalBuildProperties.props')" />
+
+  <PropertyGroup>
+    <RootNamespace>JadeCharmsRebalanced</RootNamespace>
+    <AssemblyName>JadeCharmsRebalanced</AssemblyName>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyTitle>JadeCharmsRebalanced</AssemblyTitle>
+    <Product>JadeCharmsRebalanced</Product>
+    <Description>A Hollow Knight mod.</Description>
+    <Copyright>Copyright © </Copyright>
+    <Version>0.2.0.0</Version>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Folder containing Assembly-CSharp.dll, UnityEngine.dll, etc. (hollow_knight_Data/Managed) -->
+    <HollowKnightFolder Condition="'$(HollowKnightFolder)' == ''">$(MSBuildProgramFiles32)/Steam/steamapps/common/Hollow Knight/hollow_knight_Data/Managed</HollowKnightFolder>
+    <!-- Where Debug builds are copied after compiling, and where dependency mods are read from -->
+    <ModsFolder Condition="'$(ModsFolder)' == ''">$(HollowKnightFolder)/Mods</ModsFolder>
+    <!-- The folder that Release exports will be generated in -->
+    <ExportDir>Output</ExportDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+
+  <!-- Never copy referenced DLLs (game or dependency mods) into bin/ -->
+  <ItemDefinitionGroup>
+    <Reference>
+      <Private>false</Private>
+    </Reference>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(HollowKnightFolder)/Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="Assembly-CSharp-firstpass">
+      <HintPath>$(HollowKnightFolder)/Assembly-CSharp-firstpass.dll</HintPath>
+    </Reference>
+    <Reference Include="MMHOOK_Assembly-CSharp">
+      <HintPath>$(HollowKnightFolder)/MMHOOK_Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="MMHOOK_PlayMaker">
+      <HintPath>$(HollowKnightFolder)/MMHOOK_PlayMaker.dll</HintPath>
+    </Reference>
+    <Reference Include="Mono.Cecil">
+      <HintPath>$(HollowKnightFolder)/Mono.Cecil.dll</HintPath>
+    </Reference>
+    <Reference Include="MonoMod.RuntimeDetour">
+      <HintPath>$(HollowKnightFolder)/MonoMod.RuntimeDetour.dll</HintPath>
+    </Reference>
+    <Reference Include="MonoMod.Utils">
+      <HintPath>$(HollowKnightFolder)/MonoMod.Utils.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(HollowKnightFolder)/Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PlayMaker">
+      <HintPath>$(HollowKnightFolder)/PlayMaker.dll</HintPath>
+    </Reference>
+
+    <!-- Every UnityEngine module (UnityEngine.dll, UnityEngine.UI.dll, UnityEngine.*Module.dll) -->
+    <Reference Include="$(HollowKnightFolder)/UnityEngine*.dll" />
+    <Reference Include="$(HollowKnightFolder)/Unity.Timeline.dll" />
+
+    <!-- Dependency mods: install these through Lumafly -->
+    <Reference Include="Satchel">
+      <HintPath>$(ModsFolder)/Satchel/Satchel.dll</HintPath>
+    </Reference>
+    <Reference Include="HKMirror">
+      <HintPath>$(ModsFolder)/HKMirror/HKMirror.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Debug: copy the built mod into the game's Mods folder (skipped if that folder doesn't exist) -->
+  <Target Name="CopyMod" AfterTargets="PostBuildEvent" Condition="'$(Configuration)' == 'Debug' And Exists('$(ModsFolder)')">
+    <RemoveDir Condition="Exists('$(ModsFolder)/$(TargetName)')" Directories="$(ModsFolder)/$(TargetName)" />
+    <MakeDir Directories="$(ModsFolder)/$(TargetName)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)/$(TargetName).pdb" DestinationFolder="$(ModsFolder)/$(TargetName)" />
+  </Target>
+
+  <!-- Release: build Output/JadeCharmsRebalanced.zip and write Version.txt -->
+  <Target Name="PackageMod" AfterTargets="PostBuildEvent" Condition="'$(Configuration)' == 'Release'">
+    <RemoveDir Condition="Exists('$(ExportDir)')" Directories="$(ExportDir)" />
+    <MakeDir Directories="$(ExportDir)" />
+    <MakeDir Directories="$(ExportDir)/zip" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ExportDir)" />
+    <Copy Condition="'$(DocumentationFile)' != ''" SourceFiles="ReadMe.md;$(TargetPath);$(TargetDir)/$(TargetName).pdb;$(TargetDir)/$(TargetName).xml" DestinationFolder="$(ExportDir)/zip" />
+    <Copy Condition="'$(DocumentationFile)' == ''" SourceFiles="ReadMe.md;$(TargetPath);$(TargetDir)/$(TargetName).pdb" DestinationFolder="$(ExportDir)/zip" />
+    <ZipDirectory SourceDirectory="$(ExportDir)/zip" DestinationFile="$(ExportDir)/$(TargetName).zip" />
+    <RemoveDir Directories="$(ExportDir)/zip" />
+    <WriteLinesToFile File="Version.txt" Lines="$(Version)" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+
+</Project>
