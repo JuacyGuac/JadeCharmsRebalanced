@@ -19,6 +19,7 @@ namespace JadeCharmsRebalanced
         {
             new JonisBlessingPatch(),
             new HivebloodPatch(),
+            new HeavyBlowPatch(),
         };
 
         private class PatchedMarker : UnityEngine.MonoBehaviour

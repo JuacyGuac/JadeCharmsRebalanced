@@ -29,7 +29,7 @@ namespace JadeCharmsRebalanced.CharmPatches
         //P2 give quick focus a synergy to speed up spellcasting tick speed?
 
         // --- Bonus health granted when benching ---
-        private float JonisBaseHealthMult = 0.5f; // multiplier on base health
+        private float JonisBaseHealthMult = 1f; // multiplier on base health
         // --- Lifesteal-specific ceiling, represents how many masks lifesteal can bring you up to ---
         private float JonisMaxLifestealMult = 1.4f; // multiplier on base health
         public int JonisMaxLifesteal { get; set; } // auto-property, identical behavior, less code
