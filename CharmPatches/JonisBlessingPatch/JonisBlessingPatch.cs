@@ -16,9 +16,26 @@ namespace JadeCharmsRebalanced.CharmPatches
         public string Name => "Joni's Blessing Spell Streak Lifesteal";
 
         private const int JonisBlessingCharmID = 27;
+        private const int QuickFocusCharmID = 7;
+        private const int DeepFocusCharmID = 34;
         private const int HeartCharmID = 23;
         private Queue<float> ComboTracker = new Queue<float>();
-        private int ComboRequired = 3;
+        private int ComboRequired {
+            get{
+                PlayerData pd = PlayerData.instance;
+                if (pd.GetBool($"equippedCharm_{QuickFocusCharmID}") && pd.GetBool($"equippedCharm_{DeepFocusCharmID}")) {return 3;}
+                else if (pd.GetBool($"equippedCharm_{QuickFocusCharmID}")) {return 2;} 
+                else if (pd.GetBool($"equippedCharm_{DeepFocusCharmID}")) {return 4;}  
+                else {return 3;}
+            }
+        }
+        private int MasksHealed {
+            get{
+                PlayerData pd = PlayerData.instance;
+                if (pd.GetBool($"equippedCharm_{DeepFocusCharmID}")) {return 2;}
+                return 1;
+            }
+        }
         private float ComboWindowSeconds = 10f;
         private readonly Dictionary<String, HitMarker> HitMarkerLibrary = new() {
                 { "Quake", new HitMarker() },
@@ -86,7 +103,9 @@ namespace JadeCharmsRebalanced.CharmPatches
             {
                 ComboTracker.Clear();
                 JadeCharmsRebalanced.Instance.Log("[JonisBlessing] Combo complete, adding health, clearing combo tracker");
-                blueHealthControlFsm?.SendEvent("ADD BLUE HEALTH");
+                for (int i = 0; i < MasksHealed; i++){
+                    blueHealthControlFsm?.SendEvent("ADD BLUE HEALTH");
+                }
             }
         }
 
